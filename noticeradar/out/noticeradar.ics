@@ -1,0 +1,52 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NoticeRadar//C9 Self-Initiated Project//CN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:NoticeRadar 招采时间窗
+BEGIN:VEVENT
+UID:nr-HB337-C-01-获取文件@noticeradar.local
+DTSTAMP:20261202T115136Z
+DTSTART:20261201T083000
+DTEND:20261207T163000
+SUMMARY:[获取文件] 一体化物业服务项目
+DESCRIPTION:单位:国家粮食和物资储备局湖北局三三七处 | 来源:中国政府采购网 | 生效截止:2026-12-23 09:30 | 原文:https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm
+URL:https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:nr-HB337-C-01-递交截止@noticeradar.local
+DTSTAMP:20261202T115136Z
+DTSTART:20261223T093000
+DTEND:20261223T093000
+SUMMARY:[递交截止] 一体化物业服务项目
+DESCRIPTION:单位:国家粮食和物资储备局湖北局三三七处 | 来源:中国政府采购网 | 生效截止:2026-12-23 09:30 | 原文:https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm
+URL:https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:nr-HB337-C-01-开标@noticeradar.local
+DTSTAMP:20261202T115136Z
+DTSTART:20261223T093000
+DTEND:20261223T093000
+SUMMARY:[开标] 一体化物业服务项目
+DESCRIPTION:单位:国家粮食和物资储备局湖北局三三七处 | 来源:中国政府采购网 | 生效截止:2026-12-23 09:30 | 原文:https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm
+URL:https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm
+END:VEVENT
+BEGIN:VEVENT
+UID:nr-SYN-D-00-递交截止@noticeradar.local
+DTSTAMP:20261202T115136Z
+DTSTART:20261212T093000
+DTEND:20261212T093000
+SUMMARY:[递交截止] 演示项目-更正归并
+DESCRIPTION:单位:演示单位(合成) | 来源:合成数据(算法自测) | 生效截止:2026-12-12 09:30 | 原文:合成数据无链接
+URL:
+END:VEVENT
+BEGIN:VEVENT
+UID:nr-SYN-D-00-开标@noticeradar.local
+DTSTAMP:20261202T115136Z
+DTSTART:20261212T093000
+DTEND:20261212T093000
+SUMMARY:[开标] 演示项目-更正归并
+DESCRIPTION:单位:演示单位(合成) | 来源:合成数据(算法自测) | 生效截止:2026-12-12 09:30 | 原文:合成数据无链接
+URL:
+END:VEVENT
+END:VCALENDAR
