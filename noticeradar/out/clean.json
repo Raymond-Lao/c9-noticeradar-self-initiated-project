@@ -1,0 +1,977 @@
+{
+  "alerts": [
+    {
+      "action": "台账采用官方值；在备注里保留聚合值作为线索，回查该站是否抄错",
+      "evidence": "官方 SX273-A-02=2026-09-03 09:30 (山西省公共资源交易平台(省本级)) / 聚合 SX273-A-06=2026-09-02 17:30 (蓝燕云招标(企业页))",
+      "id": "AL-01",
+      "level": "P0",
+      "message": "同一阶段的关键字段在聚合站与官方原文不一致：bid_deadline",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "type": "source_conflict"
+    },
+    {
+      "action": "保留原文字符串并标记，导出时该字段输出为空，另附核验链接",
+      "evidence": "HB337-C-01 预算=0.000000 万元（人民币）",
+      "id": "AL-02",
+      "level": "P1",
+      "message": "存在原文占位金额，不能当作真实预算参与统计",
+      "project": "跨项目",
+      "type": "placeholder_value"
+    },
+    {
+      "action": "打开原文人工补齐；补齐前不生成倒计时、不写入 ICS",
+      "evidence": "记录 ID: SX273-A-06, SYN-E-00",
+      "id": "AL-03",
+      "level": "P1",
+      "message": "有招标公告缺递交截止/获取文件窗口，系统拒绝自动补日期",
+      "project": "跨项目",
+      "type": "needs_review"
+    },
+    {
+      "action": "今天确认是否需要 CA 证书/注册，别等最后一天",
+      "evidence": "2026-12-01 08:30 至 2026-12-07 16:30 (HB337-C-01)",
+      "id": "AL-04",
+      "level": "P1",
+      "message": "招标文件获取窗口剩 5 天",
+      "project": "一体化物业服务项目",
+      "type": "doc_window_closing"
+    },
+    {
+      "action": "把该日期写入日历并倒排材料准备时间",
+      "evidence": "生效截止 2026-12-23 09:30（来源 HB337-C-01）",
+      "id": "AL-05",
+      "level": "P2",
+      "message": "距递交截止 21 天",
+      "project": "一体化物业服务项目",
+      "type": "deadline_soon"
+    },
+    {
+      "action": "把该日期写入日历并倒排材料准备时间",
+      "evidence": "生效截止 2026-12-12 09:30（来源 SYN-D-01）",
+      "id": "AL-06",
+      "level": "P1",
+      "message": "距递交截止 10 天",
+      "project": "演示项目-更正归并",
+      "type": "deadline_soon"
+    },
+    {
+      "action": "在台账里保留旧值并标注被覆盖，注销旧日历事件",
+      "evidence": "2026-12-05 09:30 -> 2026-12-12 09:30（SYN-D-01 覆盖 SYN-D-00）",
+      "id": "AL-07",
+      "level": "P2",
+      "message": "更正公告已覆盖原截止日，倒计时按新日期计算",
+      "project": "演示项目-更正归并",
+      "type": "correction_applied"
+    },
+    {
+      "action": "回官方平台补齐缺失阶段；补不到就保留『不完整』标记，不要静默补全",
+      "evidence": "成交结果",
+      "id": "AL-08",
+      "level": "P2",
+      "message": "只收录到结果类公告，缺招标阶段；台账不完整但不应静默补全",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期监理服务",
+      "type": "missing_tender_stage"
+    }
+  ],
+  "anomalies": [
+    {
+      "evidence": "成交结果",
+      "message": "只收录到结果类公告，缺招标阶段；台账不完整但不应静默补全",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期监理服务",
+      "project_key": "c3d67a6f08e5",
+      "type": "missing_tender_stage"
+    }
+  ],
+  "conflicts": [
+    {
+      "field": "bid_deadline",
+      "official_id": "SX273-A-02",
+      "official_source": "山西省公共资源交易平台(省本级)",
+      "official_value": "2026-09-03 09:30",
+      "other_id": "SX273-A-06",
+      "other_source": "蓝燕云招标(企业页)",
+      "other_value": "2026-09-02 17:30",
+      "phase": "招标公告",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_key": "959c6d4c2628",
+      "resolution": "以 official 原文为准；聚合站值仅留作线索，不写入台账"
+    }
+  ],
+  "counts": {
+    "aggregator_records": 6,
+    "alerts": 8,
+    "conflicts": 1,
+    "extract_hits": 17,
+    "extract_samples": 3,
+    "extract_total": 24,
+    "live_projects": 3,
+    "needs_review": 8,
+    "official_records": 8,
+    "projects": 5,
+    "real_records": 11,
+    "records": 14,
+    "reprint_groups": 2,
+    "reprint_records": 7,
+    "synthetic_records": 3,
+    "validation_errors": 0,
+    "validation_warnings": 10
+  },
+  "extract_stats": [
+    {
+      "fields": {
+        "basis_no": "晋粮储办规[2026]42号",
+        "bid_deadline": "2026-09-03 09:30",
+        "budget_raw": "714.00(万元)",
+        "contact": "***@163.com / 151****2366 / 155****0866",
+        "doc_get_end": "2026-08-21 09:00",
+        "doc_get_start": "2026-08-14 09:00",
+        "open_time": "2026-09-03 09:30",
+        "project_code": "E1400000911002693001"
+      },
+      "file": "01_sx273_tender.txt",
+      "hit_count": 8,
+      "needs_review": [],
+      "total": 8
+    },
+    {
+      "fields": {
+        "basis_no": null,
+        "bid_deadline": "2026-12-23 09:30",
+        "budget_raw": "0.000000",
+        "contact": "***@qq.com / 156****1716 / 156****2161",
+        "doc_get_end": "2026-12-07 16:30",
+        "doc_get_start": "2026-12-01 08:30",
+        "open_time": "2026-12-23 09:30",
+        "project_code": "HBCZ-2603011934-264980"
+      },
+      "file": "02_ccgp337_property.txt",
+      "hit_count": 6,
+      "needs_review": [
+        "budget_raw",
+        "basis_no"
+      ],
+      "total": 8
+    },
+    {
+      "fields": {
+        "basis_no": null,
+        "bid_deadline": null,
+        "budget_raw": "6162896.00",
+        "contact": "***@163.com / 151****2366 / 155****0866",
+        "doc_get_end": null,
+        "doc_get_start": null,
+        "open_time": null,
+        "project_code": "E1400000911002693001"
+      },
+      "file": "03_sx273_award.txt",
+      "hit_count": 3,
+      "needs_review": [
+        "doc_get_start",
+        "doc_get_end",
+        "bid_deadline",
+        "open_time",
+        "basis_no"
+      ],
+      "total": 8
+    }
+  ],
+  "meta": {
+    "as_of": "2026-12-02",
+    "data_policy": "真实条目均来自 2026-12-02 公开检索结果与页面抓取，字段摘录自公开页面；联系人手机号/邮箱已做掩码。字段真值以各官方平台原文为准。data_origin=synthetic 的记录为算法自测构造，不代表任何真实项目。",
+    "generated_at": "2026-12-02",
+    "schema_version": "1.0",
+    "verified_on": "2026-12-02"
+  },
+  "notices": [
+    {
+      "archived": true,
+      "basis_no": "",
+      "bid_deadline": null,
+      "budget_raw": "714.00(万元)",
+      "contact": "",
+      "data_origin": "public_search",
+      "doc_get_end": null,
+      "doc_get_start": null,
+      "id": "SX273-A-01",
+      "lot": "1标段",
+      "notes": "项目信息/招标计划页，载明项目总投资 714.00 万元、建设地点山西省平遥县郝家堡村、预计发布时间2026年08月。此阶段无投标时间窗。",
+      "open_time": null,
+      "parent_id": null,
+      "phase": "招标计划",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_code": "",
+      "publish_date": "2026-07-15 17:45",
+      "source": "山西省公共资源交易平台(省本级)",
+      "source_tier": "official",
+      "source_url": "https://prec.sxzwfw.gov.cn/jyxxgchxr/1074504.jhtml",
+      "synthetic_note": "",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": true,
+      "basis_no": "晋粮储办规[2026]42号",
+      "bid_deadline": "2026-09-03 09:30",
+      "budget_raw": "714.00(万元)",
+      "contact": "赵科长 151****2366 / 白靖 155****0866",
+      "data_origin": "public_search",
+      "doc_get_end": "2026-08-21 09:00",
+      "doc_get_start": "2026-08-14 09:00",
+      "id": "SX273-A-02",
+      "lot": "1标段",
+      "notes": "官方招标公告。发布日期按山西省招标投标公共服务平台转载页标注的 2026-08-13 记录；获取文件 2026-08-14 09:00 至 2026-08-21 09:00，递交截止与开标均为 2026-09-03 09:30。监督部门国家粮食和物资储备局山西局。此条为同一项目的官方基准值。",
+      "open_time": "2026-09-03 09:30",
+      "parent_id": null,
+      "phase": "招标公告",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_code": "E1400000911002693001",
+      "publish_date": "2026-08-13",
+      "source": "山西省公共资源交易平台(省本级)",
+      "source_tier": "official",
+      "source_url": "https://prec.sxzwfw.gov.cn/jyxxgchxr/1084790.jhtml",
+      "synthetic_note": "",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": true,
+      "basis_no": "晋粮储办规[2026]42号",
+      "bid_deadline": "2026-09-03 09:30",
+      "budget_raw": "",
+      "contact": "",
+      "data_origin": "public_search",
+      "doc_get_end": "2026-08-21 09:00",
+      "doc_get_start": "2026-08-14 09:00",
+      "id": "SX273-A-03",
+      "lot": "1标段",
+      "notes": "同一招标公告的转载页。招标编号在检索摘要中被站点掩码为 E140****02693001，官方原文为 E1400000911002693001——用于验证『编号被掩码时不覆盖官方值』。",
+      "open_time": "2026-09-03 09:30",
+      "parent_id": null,
+      "phase": "招标公告",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_code": "E140****02693001",
+      "publish_date": "2026-08-13",
+      "source": "山西省招标投标公共服务平台",
+      "source_tier": "aggregator",
+      "source_url": "https://sxbid.com.cn/f/new/notice/1/c180f5c8c4c7420785cef21b171be1b6",
+      "synthetic_note": "",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": true,
+      "basis_no": "",
+      "bid_deadline": "2026-09-03 09:30",
+      "budget_raw": "",
+      "contact": "赵科长 151****2366 / 白靖 155****0866",
+      "data_origin": "public_search",
+      "doc_get_end": "2026-08-21 09:00",
+      "doc_get_start": "2026-08-14 09:00",
+      "id": "SX273-A-04",
+      "lot": "1标段",
+      "notes": "同一招标公告的第三次转载，正文含招标人地址与联系方式。",
+      "open_time": "2026-09-03 09:30",
+      "parent_id": null,
+      "phase": "招标公告",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_code": "",
+      "publish_date": "2026-08-13",
+      "source": "中国工程建设招标网",
+      "source_tier": "aggregator",
+      "source_url": "http://www.gczhaobiao.com/g-gongcheng-9976166904--78377211.html",
+      "synthetic_note": "",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": true,
+      "basis_no": "",
+      "bid_deadline": "2026-09-03 09:30",
+      "budget_raw": "",
+      "contact": "",
+      "data_origin": "public_search",
+      "doc_get_end": "2026-08-21 09:00",
+      "doc_get_start": "2026-08-14 09:00",
+      "id": "SX273-A-05",
+      "lot": "1标段",
+      "notes": "同一招标公告的第四次转载，含资质要求与项目规模描述。",
+      "open_time": "2026-09-03 09:30",
+      "parent_id": null,
+      "phase": "招标公告",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_code": "E140****02693001",
+      "publish_date": "2026-08-13",
+      "source": "招标与采购网",
+      "source_tier": "aggregator",
+      "source_url": "https://www.zbytb.com/s-zb-68848483.html",
+      "synthetic_note": "",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": true,
+      "basis_no": "",
+      "bid_deadline": "2026-09-02 17:30",
+      "budget_raw": "6162896 元",
+      "contact": "",
+      "data_origin": "public_search",
+      "doc_get_end": null,
+      "doc_get_start": null,
+      "id": "SX273-A-06",
+      "lot": "1标段",
+      "notes": "关键冲突样本：该聚合页把投标截止标为 2026-09-02 17:30:00，并把中标价 6162896 元放在『预算』位置，与省平台官方公告 2026-09-03 09:30:00 不一致。用于验证『官方优先 + 冲突告警』，不是我推算或编造的误差。",
+      "open_time": null,
+      "parent_id": null,
+      "phase": "招标公告",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_code": "",
+      "publish_date": "2026-08-13",
+      "source": "蓝燕云招标(企业页)",
+      "source_tier": "aggregator",
+      "source_url": "https://zhaobiao.lanyancloud.com/company/2087914493572026368",
+      "synthetic_note": "",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": true,
+      "basis_no": "",
+      "bid_deadline": null,
+      "budget_raw": "6162896.00 元(第一候选人报价)",
+      "contact": "赵科长 151****2366 / 白靖 155****0866",
+      "data_origin": "public_search",
+      "doc_get_end": null,
+      "doc_get_start": null,
+      "id": "SX273-A-07",
+      "lot": "1标段",
+      "notes": "公示期 2026-09-04 10:00 至 2026-09-07 10:00；第一候选人中铁六局集团太原铁建天和工程有限公司。",
+      "open_time": null,
+      "parent_id": "SX273-A-02",
+      "phase": "中标候选人公示",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_code": "E1400000911002693001",
+      "publish_date": "2026-09-03 20:35",
+      "source": "山西省公共资源交易平台(省本级)",
+      "source_tier": "official",
+      "source_url": "https://prec.sxzwfw.gov.cn/jyxxzcgz/1092188.jhtml",
+      "synthetic_note": "",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": true,
+      "basis_no": "",
+      "bid_deadline": null,
+      "budget_raw": "6162896.00 元(第一候选人报价)",
+      "contact": "",
+      "data_origin": "public_search",
+      "doc_get_end": null,
+      "doc_get_start": null,
+      "id": "SX273-A-08",
+      "lot": "1标段",
+      "notes": "候选人公示的转载页，发布时间 20:31:15 比官方 20:35 早 4 分钟——用于验证『同阶段多来源时按 source_tier 而非按时间取基准』。",
+      "open_time": null,
+      "parent_id": "SX273-A-02",
+      "phase": "中标候选人公示",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_code": "E1400000911002693001",
+      "publish_date": "2026-09-03 20:31",
+      "source": "中国建筑工程网",
+      "source_tier": "aggregator",
+      "source_url": "http://www.jzgc1.com/g-jianzhugongcheng-9976166904--78921404.html",
+      "synthetic_note": "",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": true,
+      "basis_no": "",
+      "bid_deadline": null,
+      "budget_raw": "6162896.00 元(中标价)",
+      "contact": "赵科长 151****2366 / 白靖 155****0866",
+      "data_origin": "public_search",
+      "doc_get_end": null,
+      "doc_get_start": null,
+      "id": "SX273-A-09",
+      "lot": "1标段",
+      "notes": "中标人中铁六局集团太原铁建天和工程有限公司，中标价 6162896.00 元。项目生命周期终点。",
+      "open_time": null,
+      "parent_id": "SX273-A-02",
+      "phase": "中标结果",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_code": "E1400000911002693001",
+      "publish_date": "2026-09-11 15:35",
+      "source": "山西省公共资源交易平台(省本级)",
+      "source_tier": "official",
+      "source_url": "https://prec.sxzwfw.gov.cn/jyxxzbjh/1094724.jhtml",
+      "synthetic_note": "",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": true,
+      "basis_no": "",
+      "bid_deadline": null,
+      "budget_raw": "",
+      "contact": "赵科长",
+      "data_origin": "public_search",
+      "doc_get_end": null,
+      "doc_get_start": null,
+      "id": "SX273-B-01",
+      "lot": "",
+      "notes": "同一单位的另一个项目：监理服务磋商采购，2026-07-14 09:00 磋商，成交单位攀钢集团工科工程咨询有限公司。用来验证『项目名相近但不是同一项目，不能误合并』。",
+      "open_time": null,
+      "parent_id": null,
+      "phase": "成交结果",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期监理服务",
+      "project_code": "ZZCFW-2026-0701",
+      "publish_date": "2026-07-15",
+      "source": "知了标讯(转载全国招标资源网)",
+      "source_tier": "aggregator",
+      "source_url": "https://bidsrc.zhiliaobiaoxun.com/article/106174565",
+      "synthetic_note": "",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": false,
+      "basis_no": "",
+      "bid_deadline": "2026-12-23 09:30",
+      "budget_raw": "0.000000 万元（人民币）",
+      "contact": "黄志平 156****1716 / 李杰燕 156****2161 / ***@qq.com",
+      "data_origin": "public_search",
+      "doc_get_end": "2026-12-07 16:30",
+      "doc_get_start": "2026-12-01 08:30",
+      "id": "HB337-C-01",
+      "lot": "",
+      "notes": "核验日仍在进行的唯一项目：获取文件 2026-12-01 至 2026-12-07（每日 8:30-12:00 / 14:00-16:30），售价 ¥300，递交截止与开标 2026-12-23 09:30，公告期限 5 个工作日。预算字段原文为 0.000000 万元，属占位值，禁止当作真实金额使用。公告同时发布于 hubeibidding.com、eg.ctycpt.com、cebpubservice.com。",
+      "open_time": "2026-12-23 09:30",
+      "parent_id": null,
+      "phase": "招标公告",
+      "project": "一体化物业服务项目",
+      "project_code": "HBCZ-2603011934-264980",
+      "publish_date": "2026-11-30 16:16",
+      "source": "中国政府采购网",
+      "source_tier": "official",
+      "source_url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm",
+      "synthetic_note": "",
+      "unit": "国家粮食和物资储备局湖北局三三七处",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": false,
+      "basis_no": "",
+      "bid_deadline": "2026-12-05 09:30",
+      "budget_raw": "50.00 万元",
+      "contact": "",
+      "data_origin": "synthetic",
+      "doc_get_end": "2026-11-28 17:00",
+      "doc_get_start": "2026-11-18 09:00",
+      "id": "SYN-D-00",
+      "lot": "",
+      "notes": "原公告，递交截止 2026-12-05 09:30。",
+      "open_time": "2026-12-05 09:30",
+      "parent_id": null,
+      "phase": "招标公告",
+      "project": "演示项目-更正归并",
+      "project_code": "SYN-2026-001",
+      "publish_date": "2026-11-18 09:00",
+      "source": "合成数据(算法自测)",
+      "source_tier": "official",
+      "source_url": "",
+      "synthetic_note": "算法自测构造记录，不代表任何真实项目；用于验证更正公告能挂回原公告并覆盖旧时间窗。",
+      "unit": "演示单位(合成)",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": false,
+      "basis_no": "",
+      "bid_deadline": "2026-12-12 09:30",
+      "budget_raw": "",
+      "contact": "",
+      "data_origin": "synthetic",
+      "doc_get_end": null,
+      "doc_get_start": null,
+      "id": "SYN-D-01",
+      "lot": "",
+      "notes": "更正公告，把递交截止从 2026-12-05 09:30 推迟到 2026-12-12 09:30。系统必须以更正后的日期计算倒计时。",
+      "open_time": "2026-12-12 09:30",
+      "parent_id": "SYN-D-00",
+      "phase": "更正公告",
+      "project": "演示项目-更正归并",
+      "project_code": "SYN-2026-001",
+      "publish_date": "2026-11-25 10:00",
+      "source": "合成数据(算法自测)",
+      "source_tier": "official",
+      "source_url": "",
+      "synthetic_note": "算法自测构造记录，不代表任何真实项目；用于验证更正公告能挂回原公告并覆盖旧时间窗。",
+      "unit": "演示单位(合成)",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "archived": false,
+      "basis_no": "",
+      "bid_deadline": null,
+      "budget_raw": "待定",
+      "contact": "",
+      "data_origin": "synthetic",
+      "doc_get_end": null,
+      "doc_get_start": null,
+      "id": "SYN-E-00",
+      "lot": "",
+      "notes": "缺 doc_get_start / bid_deadline / open_time，预算为占位词『待定』。系统应标为需人工复核，且不得生成倒计时。",
+      "open_time": null,
+      "parent_id": null,
+      "phase": "招标公告",
+      "project": "演示项目-字段缺失",
+      "project_code": "SYN-2026-002",
+      "publish_date": "2026-12-01 08:00",
+      "source": "合成数据(算法自测)",
+      "source_tier": "official",
+      "source_url": "",
+      "synthetic_note": "算法自测构造记录，不代表任何真实项目；用于验证缺关键时间字段时必须标 needs_review 而不是猜一个日期。",
+      "unit": "演示单位(合成)",
+      "verified_on": "2026-12-02"
+    }
+  ],
+  "overrides": [
+    {
+      "correction_id": "SYN-D-01",
+      "new_deadline": "2026-12-12 09:30",
+      "old_deadline": "2026-12-05 09:30",
+      "parent_id": "SYN-D-00",
+      "project": "演示项目-更正归并",
+      "project_key": "d24118290af0"
+    }
+  ],
+  "reprints": [
+    {
+      "count": 5,
+      "official": [
+        "SX273-A-02"
+      ],
+      "phase": "招标公告",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_key": "959c6d4c2628",
+      "reprints": [
+        "SX273-A-03",
+        "SX273-A-04",
+        "SX273-A-05",
+        "SX273-A-06"
+      ],
+      "sources": [
+        "山西省公共资源交易平台(省本级)",
+        "山西省招标投标公共服务平台",
+        "中国工程建设招标网",
+        "招标与采购网",
+        "蓝燕云招标(企业页)"
+      ]
+    },
+    {
+      "count": 2,
+      "official": [
+        "SX273-A-07"
+      ],
+      "phase": "中标候选人公示",
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_key": "959c6d4c2628",
+      "reprints": [
+        "SX273-A-08"
+      ],
+      "sources": [
+        "山西省公共资源交易平台(省本级)",
+        "中国建筑工程网"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "archived": false,
+      "budget_raw": "0.000000 万元（人民币）",
+      "contact": "黄志平 156****1716 / 李杰燕 156****2161 / ***@qq.com",
+      "data_origin": "public_search",
+      "effective_deadline": "2026-12-23 09:30",
+      "effective_source_id": "HB337-C-01",
+      "id": "HB337-C-01",
+      "lot": "",
+      "phases": [
+        "招标公告"
+      ],
+      "project": "一体化物业服务项目",
+      "project_code": "HBCZ-2603011934-264980",
+      "project_key": "0fa3ed91adf6",
+      "publish_date": "2026-11-30 16:16",
+      "record_count": 1,
+      "source": "中国政府采购网",
+      "source_tier": "official",
+      "source_url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm",
+      "unit": "国家粮食和物资储备局湖北局三三七处",
+      "windows": [
+        {
+          "days_left": 5,
+          "end": "2026-12-07 16:30",
+          "name": "获取文件",
+          "start": "2026-12-01 08:30",
+          "status": "进行中"
+        },
+        {
+          "days_left": 21,
+          "end": "2026-12-23 09:30",
+          "name": "递交截止",
+          "start": "",
+          "status": "进行中"
+        },
+        {
+          "days_left": 21,
+          "end": "2026-12-23 09:30",
+          "name": "开标",
+          "start": "",
+          "status": "进行中"
+        }
+      ]
+    },
+    {
+      "archived": false,
+      "budget_raw": "待定",
+      "contact": "",
+      "data_origin": "synthetic",
+      "effective_deadline": null,
+      "effective_source_id": null,
+      "id": "SYN-E-00",
+      "lot": "",
+      "phases": [
+        "招标公告"
+      ],
+      "project": "演示项目-字段缺失",
+      "project_code": "SYN-2026-002",
+      "project_key": "22a8c186ca34",
+      "publish_date": "2026-12-01 08:00",
+      "record_count": 1,
+      "source": "合成数据(算法自测)",
+      "source_tier": "official",
+      "source_url": "",
+      "unit": "演示单位(合成)",
+      "windows": [
+        {
+          "days_left": null,
+          "end": "",
+          "name": "获取文件",
+          "start": "",
+          "status": "无时间窗"
+        },
+        {
+          "days_left": null,
+          "end": "",
+          "name": "递交截止",
+          "start": "",
+          "status": "无时间窗"
+        },
+        {
+          "days_left": null,
+          "end": "",
+          "name": "开标",
+          "start": "",
+          "status": "无时间窗"
+        }
+      ]
+    },
+    {
+      "archived": true,
+      "budget_raw": "714.00(万元)",
+      "contact": "赵科长 151****2366 / 白靖 155****0866",
+      "data_origin": "public_search",
+      "effective_deadline": "2026-09-03 09:30",
+      "effective_source_id": "SX273-A-02",
+      "id": "SX273-A-02",
+      "lot": "1标段",
+      "phases": [
+        "中标候选人公示",
+        "中标结果",
+        "招标公告",
+        "招标计划"
+      ],
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_code": "E1400000911002693001",
+      "project_key": "959c6d4c2628",
+      "publish_date": "2026-08-13",
+      "record_count": 9,
+      "source": "山西省公共资源交易平台(省本级)",
+      "source_tier": "official",
+      "source_url": "https://prec.sxzwfw.gov.cn/jyxxgchxr/1084790.jhtml",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "windows": [
+        {
+          "days_left": -103,
+          "end": "2026-08-21 09:00",
+          "name": "获取文件",
+          "start": "2026-08-14 09:00",
+          "status": "已截止"
+        },
+        {
+          "days_left": -90,
+          "end": "2026-09-03 09:30",
+          "name": "递交截止",
+          "start": "",
+          "status": "已截止"
+        },
+        {
+          "days_left": -90,
+          "end": "2026-09-03 09:30",
+          "name": "开标",
+          "start": "",
+          "status": "已截止"
+        }
+      ]
+    },
+    {
+      "archived": true,
+      "budget_raw": "",
+      "contact": "赵科长",
+      "data_origin": "public_search",
+      "effective_deadline": null,
+      "effective_source_id": null,
+      "id": "SX273-B-01",
+      "lot": "",
+      "phases": [
+        "成交结果"
+      ],
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期监理服务",
+      "project_code": "ZZCFW-2026-0701",
+      "project_key": "c3d67a6f08e5",
+      "publish_date": "2026-07-15",
+      "record_count": 1,
+      "source": "知了标讯(转载全国招标资源网)",
+      "source_tier": "aggregator",
+      "source_url": "https://bidsrc.zhiliaobiaoxun.com/article/106174565",
+      "unit": "国家粮食和物资储备局山西局二七三处",
+      "windows": [
+        {
+          "days_left": null,
+          "end": "",
+          "name": "获取文件",
+          "start": "",
+          "status": "无时间窗"
+        },
+        {
+          "days_left": null,
+          "end": "",
+          "name": "递交截止",
+          "start": "",
+          "status": "无时间窗"
+        },
+        {
+          "days_left": null,
+          "end": "",
+          "name": "开标",
+          "start": "",
+          "status": "无时间窗"
+        }
+      ]
+    },
+    {
+      "archived": false,
+      "budget_raw": "50.00 万元",
+      "contact": "",
+      "data_origin": "synthetic",
+      "effective_deadline": "2026-12-12 09:30",
+      "effective_source_id": "SYN-D-01",
+      "id": "SYN-D-00",
+      "lot": "",
+      "phases": [
+        "招标公告",
+        "更正公告"
+      ],
+      "project": "演示项目-更正归并",
+      "project_code": "SYN-2026-001",
+      "project_key": "d24118290af0",
+      "publish_date": "2026-11-18 09:00",
+      "record_count": 2,
+      "source": "合成数据(算法自测)",
+      "source_tier": "official",
+      "source_url": "",
+      "unit": "演示单位(合成)",
+      "windows": [
+        {
+          "days_left": -4,
+          "end": "2026-11-28 17:00",
+          "name": "获取文件",
+          "start": "2026-11-18 09:00",
+          "status": "已截止"
+        },
+        {
+          "days_left": 10,
+          "end": "2026-12-12 09:30",
+          "name": "递交截止",
+          "start": "",
+          "status": "进行中"
+        },
+        {
+          "days_left": 10,
+          "end": "2026-12-12 09:30",
+          "name": "开标",
+          "start": "",
+          "status": "进行中"
+        }
+      ]
+    }
+  ],
+  "timelines": [
+    {
+      "events": [
+        {
+          "id": "SX273-A-01",
+          "phase": "招标计划",
+          "publish_date": "2026-07-15 17:45",
+          "source": "山西省公共资源交易平台(省本级)",
+          "source_tier": "official",
+          "source_url": "https://prec.sxzwfw.gov.cn/jyxxgchxr/1074504.jhtml"
+        },
+        {
+          "id": "SX273-A-02",
+          "phase": "招标公告",
+          "publish_date": "2026-08-13",
+          "source": "山西省公共资源交易平台(省本级)",
+          "source_tier": "official",
+          "source_url": "https://prec.sxzwfw.gov.cn/jyxxgchxr/1084790.jhtml"
+        },
+        {
+          "id": "SX273-A-03",
+          "phase": "招标公告",
+          "publish_date": "2026-08-13",
+          "source": "山西省招标投标公共服务平台",
+          "source_tier": "aggregator",
+          "source_url": "https://sxbid.com.cn/f/new/notice/1/c180f5c8c4c7420785cef21b171be1b6"
+        },
+        {
+          "id": "SX273-A-04",
+          "phase": "招标公告",
+          "publish_date": "2026-08-13",
+          "source": "中国工程建设招标网",
+          "source_tier": "aggregator",
+          "source_url": "http://www.gczhaobiao.com/g-gongcheng-9976166904--78377211.html"
+        },
+        {
+          "id": "SX273-A-05",
+          "phase": "招标公告",
+          "publish_date": "2026-08-13",
+          "source": "招标与采购网",
+          "source_tier": "aggregator",
+          "source_url": "https://www.zbytb.com/s-zb-68848483.html"
+        },
+        {
+          "id": "SX273-A-06",
+          "phase": "招标公告",
+          "publish_date": "2026-08-13",
+          "source": "蓝燕云招标(企业页)",
+          "source_tier": "aggregator",
+          "source_url": "https://zhaobiao.lanyancloud.com/company/2087914493572026368"
+        },
+        {
+          "id": "SX273-A-08",
+          "phase": "中标候选人公示",
+          "publish_date": "2026-09-03 20:31",
+          "source": "中国建筑工程网",
+          "source_tier": "aggregator",
+          "source_url": "http://www.jzgc1.com/g-jianzhugongcheng-9976166904--78921404.html"
+        },
+        {
+          "id": "SX273-A-07",
+          "phase": "中标候选人公示",
+          "publish_date": "2026-09-03 20:35",
+          "source": "山西省公共资源交易平台(省本级)",
+          "source_tier": "official",
+          "source_url": "https://prec.sxzwfw.gov.cn/jyxxzcgz/1092188.jhtml"
+        },
+        {
+          "id": "SX273-A-09",
+          "phase": "中标结果",
+          "publish_date": "2026-09-11 15:35",
+          "source": "山西省公共资源交易平台(省本级)",
+          "source_tier": "official",
+          "source_url": "https://prec.sxzwfw.gov.cn/jyxxzbjh/1094724.jhtml"
+        }
+      ],
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购",
+      "project_key": "959c6d4c2628"
+    },
+    {
+      "events": [
+        {
+          "id": "SX273-B-01",
+          "phase": "成交结果",
+          "publish_date": "2026-07-15",
+          "source": "知了标讯(转载全国招标资源网)",
+          "source_tier": "aggregator",
+          "source_url": "https://bidsrc.zhiliaobiaoxun.com/article/106174565"
+        }
+      ],
+      "project": "铁路专用线维修项目和铁路专用线维修项目二期监理服务",
+      "project_key": "c3d67a6f08e5"
+    },
+    {
+      "events": [
+        {
+          "id": "HB337-C-01",
+          "phase": "招标公告",
+          "publish_date": "2026-11-30 16:16",
+          "source": "中国政府采购网",
+          "source_tier": "official",
+          "source_url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm"
+        }
+      ],
+      "project": "一体化物业服务项目",
+      "project_key": "0fa3ed91adf6"
+    },
+    {
+      "events": [
+        {
+          "id": "SYN-D-00",
+          "phase": "招标公告",
+          "publish_date": "2026-11-18 09:00",
+          "source": "合成数据(算法自测)",
+          "source_tier": "official",
+          "source_url": ""
+        },
+        {
+          "id": "SYN-D-01",
+          "phase": "更正公告",
+          "publish_date": "2026-11-25 10:00",
+          "source": "合成数据(算法自测)",
+          "source_tier": "official",
+          "source_url": ""
+        }
+      ],
+      "project": "演示项目-更正归并",
+      "project_key": "d24118290af0"
+    },
+    {
+      "events": [
+        {
+          "id": "SYN-E-00",
+          "phase": "招标公告",
+          "publish_date": "2026-12-01 08:00",
+          "source": "合成数据(算法自测)",
+          "source_tier": "official",
+          "source_url": ""
+        }
+      ],
+      "project": "演示项目-字段缺失",
+      "project_key": "22a8c186ca34"
+    }
+  ],
+  "validation": {
+    "error_count": 0,
+    "review_ids": [
+      "SX273-A-03",
+      "SX273-A-04",
+      "SX273-A-05",
+      "SX273-A-06",
+      "SX273-B-01",
+      "HB337-C-01",
+      "SYN-D-01",
+      "SYN-E-00"
+    ],
+    "total": 14,
+    "warning_count": 10
+  }
+}
