@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoticeRadar · 公告雷达 | 李瑞翔 C9 MVP</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--muted:#687384;--line:#e3e7ed;--accent:#2b5c8a;--p0:#b5453b;--p1:#b8792a;--p2:#4a6b88;--ok:#2f6f52;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;line-height:1.6;font-size:14px}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  header{border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:22px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:13px}
+  h2{font-size:16px;margin:28px 0 12px;padding-left:10px;border-left:3px solid var(--accent)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .card .n{font-size:26px;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums}
+  .card .l{color:var(--muted);font-size:12px;margin-top:4px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px}
+  th{background:#eef1f5;text-align:left;padding:9px 10px;font-weight:600;color:#3c4757;white-space:nowrap;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px;border-bottom:1px solid #f0f2f5;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafbfd}
+  .tag{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11px;line-height:1.7;white-space:nowrap}
+  .t-live{background:#e7f0ea;color:var(--ok)} .t-done{background:#eef0f3;color:#77808e}
+  .t-off{background:#e8eef6;color:var(--accent)} .t-agg{background:#f3efe8;color:#8a6a3a}
+  .t-p0{background:#fbeae8;color:var(--p0)} .t-p1{background:#fbf2e4;color:var(--p1)} .t-p2{background:#eaf0f6;color:var(--p2)}
+  .t-warn{background:#fbf2e4;color:var(--p1)}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .muted{color:var(--muted)} .small{font-size:12px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+  .box.conflict{border-left:4px solid var(--p0)}
+  .box.notice{border-left:4px solid var(--accent);background:#f9fbfd}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  select,button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+  button{cursor:pointer;background:var(--accent);color:#fff;border-color:var(--accent)}
+  button.ghost{background:#fff;color:var(--ink)}
+  .win{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .timeline{list-style:none;padding:0;margin:0}
+  .timeline li{padding:7px 0 7px 16px;border-left:2px solid var(--line);position:relative}
+  .timeline li:before{content:"";position:absolute;left:-5px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+  code{background:#eef1f5;padding:1px 5px;border-radius:3px;font-size:12px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>NoticeRadar · 公告雷达</h1>
+  <div class="sub">李瑞翔 · C9 自驱项目 MVP（第一周可展示产出）｜核验基准日 <b id="asof"></b>｜本页由 <code>nr verify</code> 自动生成，双击即可离线打开</div>
+</header>
+
+<h2>1. 一眼看现状</h2>
+<div class="cards" id="cards"></div>
+
+<h2>2. 预警（按级别，已做降噪）</h2>
+<div id="alerts"></div>
+
+<h2>3. 项目台账（去重后的主记录）</h2>
+<div class="filters">
+  <label>单位 <select id="f-unit"></select></label>
+  <label>状态 <select id="f-status"><option value="">全部</option><option value="进行中">进行中</option><option value="已截止">已截止</option><option value="无时间窗">无时间窗</option></select></label>
+  <label><input type="checkbox" id="f-live"> 只看未归档</label>
+  <button class="ghost" id="reset">重置</button>
+  <span class="muted small" id="rowcount"></span>
+</div>
+<table id="main"><thead><tr>
+  <th>项目 / 单位</th><th>阶段</th><th>记录数</th><th>生效递交截止</th><th>剩余</th><th>获取文件窗口</th><th>来源</th>
+</tr></thead><tbody></tbody></table>
+
+<h2>4. 去重：同一份公告被转载了几次</h2>
+<div id="reprints"></div>
+
+<h2>5. 来源冲突（官方优先）</h2>
+<div id="conflicts"></div>
+
+<h2>6. 项目生命周期时间线</h2>
+<div id="timelines"></div>
+
+<h2>7. 规则抽取器在真实正文上的表现</h2>
+<div id="extract"></div>
+
+<div class="cols">
+  <div>
+    <h2>8. 数据口径与诚实声明</h2>
+    <div class="box notice" id="policy"></div>
+  </div>
+  <div>
+    <h2>9. 怎么用 / 怎么复现</h2>
+    <div class="box" id="usage"></div>
+  </div>
+</div>
+
+<footer>
+  NoticeRadar · C9 Self-Initiated Project · 李瑞翔 · 数据基准日 <span id="gen"></span> ·
+  纯标准库、零第三方依赖、无网络请求。本页所有数字来自本目录 <code>noticeradar/out/clean.json</code>，
+  由 <code>python -m nr.cli verify</code> 重新生成。
+</footer>
+</div>
+
+<script type="application/json" id="nr-data">{"alerts": [{"action": "台账采用官方值；在备注里保留聚合值作为线索，回查该站是否抄错", "evidence": "官方 SX273-A-02=2026-09-03 09:30 (山西省公共资源交易平台(省本级)) / 聚合 SX273-A-06=2026-09-02 17:30 (蓝燕云招标(企业页))", "id": "AL-01", "level": "P0", "message": "同一阶段的关键字段在聚合站与官方原文不一致：bid_deadline", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "type": "source_conflict"}, {"action": "保留原文字符串并标记，导出时该字段输出为空，另附核验链接", "evidence": "HB337-C-01 预算=0.000000 万元（人民币）", "id": "AL-02", "level": "P1", "message": "存在原文占位金额，不能当作真实预算参与统计", "project": "跨项目", "type": "placeholder_value"}, {"action": "打开原文人工补齐；补齐前不生成倒计时、不写入 ICS", "evidence": "记录 ID: SX273-A-06, SYN-E-00", "id": "AL-03", "level": "P1", "message": "有招标公告缺递交截止/获取文件窗口，系统拒绝自动补日期", "project": "跨项目", "type": "needs_review"}, {"action": "今天确认是否需要 CA 证书/注册，别等最后一天", "evidence": "2026-12-01 08:30 至 2026-12-07 16:30 (HB337-C-01)", "id": "AL-04", "level": "P1", "message": "招标文件获取窗口剩 5 天", "project": "一体化物业服务项目", "type": "doc_window_closing"}, {"action": "把该日期写入日历并倒排材料准备时间", "evidence": "生效截止 2026-12-23 09:30（来源 HB337-C-01）", "id": "AL-05", "level": "P2", "message": "距递交截止 21 天", "project": "一体化物业服务项目", "type": "deadline_soon"}, {"action": "把该日期写入日历并倒排材料准备时间", "evidence": "生效截止 2026-12-12 09:30（来源 SYN-D-01）", "id": "AL-06", "level": "P1", "message": "距递交截止 10 天", "project": "演示项目-更正归并", "type": "deadline_soon"}, {"action": "在台账里保留旧值并标注被覆盖，注销旧日历事件", "evidence": "2026-12-05 09:30 -> 2026-12-12 09:30（SYN-D-01 覆盖 SYN-D-00）", "id": "AL-07", "level": "P2", "message": "更正公告已覆盖原截止日，倒计时按新日期计算", "project": "演示项目-更正归并", "type": "correction_applied"}, {"action": "回官方平台补齐缺失阶段；补不到就保留『不完整』标记，不要静默补全", "evidence": "成交结果", "id": "AL-08", "level": "P2", "message": "只收录到结果类公告，缺招标阶段；台账不完整但不应静默补全", "project": "铁路专用线维修项目和铁路专用线维修项目二期监理服务", "type": "missing_tender_stage"}], "anomalies": [{"evidence": "成交结果", "message": "只收录到结果类公告，缺招标阶段；台账不完整但不应静默补全", "project": "铁路专用线维修项目和铁路专用线维修项目二期监理服务", "project_key": "c3d67a6f08e5", "type": "missing_tender_stage"}], "conflicts": [{"field": "bid_deadline", "official_id": "SX273-A-02", "official_source": "山西省公共资源交易平台(省本级)", "official_value": "2026-09-03 09:30", "other_id": "SX273-A-06", "other_source": "蓝燕云招标(企业页)", "other_value": "2026-09-02 17:30", "phase": "招标公告", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_key": "959c6d4c2628", "resolution": "以 official 原文为准；聚合站值仅留作线索，不写入台账"}], "counts": {"aggregator_records": 6, "alerts": 8, "conflicts": 1, "extract_hits": 17, "extract_samples": 3, "extract_total": 24, "live_projects": 3, "needs_review": 8, "official_records": 8, "projects": 5, "real_records": 11, "records": 14, "reprint_groups": 2, "reprint_records": 7, "synthetic_records": 3, "validation_errors": 0, "validation_warnings": 10}, "extract_stats": [{"fields": {"basis_no": "晋粮储办规[2026]42号", "bid_deadline": "2026-09-03 09:30", "budget_raw": "714.00(万元)", "contact": "***@163.com / 151****2366 / 155****0866", "doc_get_end": "2026-08-21 09:00", "doc_get_start": "2026-08-14 09:00", "open_time": "2026-09-03 09:30", "project_code": "E1400000911002693001"}, "file": "01_sx273_tender.txt", "hit_count": 8, "needs_review": [], "total": 8}, {"fields": {"basis_no": null, "bid_deadline": "2026-12-23 09:30", "budget_raw": "0.000000", "contact": "***@qq.com / 156****1716 / 156****2161", "doc_get_end": "2026-12-07 16:30", "doc_get_start": "2026-12-01 08:30", "open_time": "2026-12-23 09:30", "project_code": "HBCZ-2603011934-264980"}, "file": "02_ccgp337_property.txt", "hit_count": 6, "needs_review": ["budget_raw", "basis_no"], "total": 8}, {"fields": {"basis_no": null, "bid_deadline": null, "budget_raw": "6162896.00", "contact": "***@163.com / 151****2366 / 155****0866", "doc_get_end": null, "doc_get_start": null, "open_time": null, "project_code": "E1400000911002693001"}, "file": "03_sx273_award.txt", "hit_count": 3, "needs_review": ["doc_get_start", "doc_get_end", "bid_deadline", "open_time", "basis_no"], "total": 8}], "meta": {"as_of": "2026-12-02", "data_policy": "真实条目均来自 2026-12-02 公开检索结果与页面抓取，字段摘录自公开页面；联系人手机号/邮箱已做掩码。字段真值以各官方平台原文为准。data_origin=synthetic 的记录为算法自测构造，不代表任何真实项目。", "generated_at": "2026-12-02", "schema_version": "1.0", "verified_on": "2026-12-02"}, "notices": [{"archived": true, "basis_no": "", "bid_deadline": null, "budget_raw": "714.00(万元)", "contact": "", "data_origin": "public_search", "doc_get_end": null, "doc_get_start": null, "id": "SX273-A-01", "lot": "1标段", "notes": "项目信息/招标计划页，载明项目总投资 714.00 万元、建设地点山西省平遥县郝家堡村、预计发布时间2026年08月。此阶段无投标时间窗。", "open_time": null, "parent_id": null, "phase": "招标计划", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_code": "", "publish_date": "2026-07-15 17:45", "source": "山西省公共资源交易平台(省本级)", "source_tier": "official", "source_url": "https://prec.sxzwfw.gov.cn/jyxxgchxr/1074504.jhtml", "synthetic_note": "", "unit": "国家粮食和物资储备局山西局二七三处", "verified_on": "2026-12-02"}, {"archived": true, "basis_no": "晋粮储办规[2026]42号", "bid_deadline": "2026-09-03 09:30", "budget_raw": "714.00(万元)", "contact": "赵科长 151****2366 / 白靖 155****0866", "data_origin": "public_search", "doc_get_end": "2026-08-21 09:00", "doc_get_start": "2026-08-14 09:00", "id": "SX273-A-02", "lot": "1标段", "notes": "官方招标公告。发布日期按山西省招标投标公共服务平台转载页标注的 2026-08-13 记录；获取文件 2026-08-14 09:00 至 2026-08-21 09:00，递交截止与开标均为 2026-09-03 09:30。监督部门国家粮食和物资储备局山西局。此条为同一项目的官方基准值。", "open_time": "2026-09-03 09:30", "parent_id": null, "phase": "招标公告", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_code": "E1400000911002693001", "publish_date": "2026-08-13", "source": "山西省公共资源交易平台(省本级)", "source_tier": "official", "source_url": "https://prec.sxzwfw.gov.cn/jyxxgchxr/1084790.jhtml", "synthetic_note": "", "unit": "国家粮食和物资储备局山西局二七三处", "verified_on": "2026-12-02"}, {"archived": true, "basis_no": "晋粮储办规[2026]42号", "bid_deadline": "2026-09-03 09:30", "budget_raw": "", "contact": "", "data_origin": "public_search", "doc_get_end": "2026-08-21 09:00", "doc_get_start": "2026-08-14 09:00", "id": "SX273-A-03", "lot": "1标段", "notes": "同一招标公告的转载页。招标编号在检索摘要中被站点掩码为 E140****02693001，官方原文为 E1400000911002693001——用于验证『编号被掩码时不覆盖官方值』。", "open_time": "2026-09-03 09:30", "parent_id": null, "phase": "招标公告", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_code": "E140****02693001", "publish_date": "2026-08-13", "source": "山西省招标投标公共服务平台", "source_tier": "aggregator", "source_url": "https://sxbid.com.cn/f/new/notice/1/c180f5c8c4c7420785cef21b171be1b6", "synthetic_note": "", "unit": "国家粮食和物资储备局山西局二七三处", "verified_on": "2026-12-02"}, {"archived": true, "basis_no": "", "bid_deadline": "2026-09-03 09:30", "budget_raw": "", "contact": "赵科长 151****2366 / 白靖 155****0866", "data_origin": "public_search", "doc_get_end": "2026-08-21 09:00", "doc_get_start": "2026-08-14 09:00", "id": "SX273-A-04", "lot": "1标段", "notes": "同一招标公告的第三次转载，正文含招标人地址与联系方式。", "open_time": "2026-09-03 09:30", "parent_id": null, "phase": "招标公告", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_code": "", "publish_date": "2026-08-13", "source": "中国工程建设招标网", "source_tier": "aggregator", "source_url": "http://www.gczhaobiao.com/g-gongcheng-9976166904--78377211.html", "synthetic_note": "", "unit": "国家粮食和物资储备局山西局二七三处", "verified_on": "2026-12-02"}, {"archived": true, "basis_no": "", "bid_deadline": "2026-09-03 09:30", "budget_raw": "", "contact": "", "data_origin": "public_search", "doc_get_end": "2026-08-21 09:00", "doc_get_start": "2026-08-14 09:00", "id": "SX273-A-05", "lot": "1标段", "notes": "同一招标公告的第四次转载，含资质要求与项目规模描述。", "open_time": "2026-09-03 09:30", "parent_id": null, "phase": "招标公告", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_code": "E140****02693001", "publish_date": "2026-08-13", "source": "招标与采购网", "source_tier": "aggregator", "source_url": "https://www.zbytb.com/s-zb-68848483.html", "synthetic_note": "", "unit": "国家粮食和物资储备局山西局二七三处", "verified_on": "2026-12-02"}, {"archived": true, "basis_no": "", "bid_deadline": "2026-09-02 17:30", "budget_raw": "6162896 元", "contact": "", "data_origin": "public_search", "doc_get_end": null, "doc_get_start": null, "id": "SX273-A-06", "lot": "1标段", "notes": "关键冲突样本：该聚合页把投标截止标为 2026-09-02 17:30:00，并把中标价 6162896 元放在『预算』位置，与省平台官方公告 2026-09-03 09:30:00 不一致。用于验证『官方优先 + 冲突告警』，不是我推算或编造的误差。", "open_time": null, "parent_id": null, "phase": "招标公告", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_code": "", "publish_date": "2026-08-13", "source": "蓝燕云招标(企业页)", "source_tier": "aggregator", "source_url": "https://zhaobiao.lanyancloud.com/company/2087914493572026368", "synthetic_note": "", "unit": "国家粮食和物资储备局山西局二七三处", "verified_on": "2026-12-02"}, {"archived": true, "basis_no": "", "bid_deadline": null, "budget_raw": "6162896.00 元(第一候选人报价)", "contact": "赵科长 151****2366 / 白靖 155****0866", "data_origin": "public_search", "doc_get_end": null, "doc_get_start": null, "id": "SX273-A-07", "lot": "1标段", "notes": "公示期 2026-09-04 10:00 至 2026-09-07 10:00；第一候选人中铁六局集团太原铁建天和工程有限公司。", "open_time": null, "parent_id": "SX273-A-02", "phase": "中标候选人公示", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_code": "E1400000911002693001", "publish_date": "2026-09-03 20:35", "source": "山西省公共资源交易平台(省本级)", "source_tier": "official", "source_url": "https://prec.sxzwfw.gov.cn/jyxxzcgz/1092188.jhtml", "synthetic_note": "", "unit": "国家粮食和物资储备局山西局二七三处", "verified_on": "2026-12-02"}, {"archived": true, "basis_no": "", "bid_deadline": null, "budget_raw": "6162896.00 元(第一候选人报价)", "contact": "", "data_origin": "public_search", "doc_get_end": null, "doc_get_start": null, "id": "SX273-A-08", "lot": "1标段", "notes": "候选人公示的转载页，发布时间 20:31:15 比官方 20:35 早 4 分钟——用于验证『同阶段多来源时按 source_tier 而非按时间取基准』。", "open_time": null, "parent_id": "SX273-A-02", "phase": "中标候选人公示", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_code": "E1400000911002693001", "publish_date": "2026-09-03 20:31", "source": "中国建筑工程网", "source_tier": "aggregator", "source_url": "http://www.jzgc1.com/g-jianzhugongcheng-9976166904--78921404.html", "synthetic_note": "", "unit": "国家粮食和物资储备局山西局二七三处", "verified_on": "2026-12-02"}, {"archived": true, "basis_no": "", "bid_deadline": null, "budget_raw": "6162896.00 元(中标价)", "contact": "赵科长 151****2366 / 白靖 155****0866", "data_origin": "public_search", "doc_get_end": null, "doc_get_start": null, "id": "SX273-A-09", "lot": "1标段", "notes": "中标人中铁六局集团太原铁建天和工程有限公司，中标价 6162896.00 元。项目生命周期终点。", "open_time": null, "parent_id": "SX273-A-02", "phase": "中标结果", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_code": "E1400000911002693001", "publish_date": "2026-09-11 15:35", "source": "山西省公共资源交易平台(省本级)", "source_tier": "official", "source_url": "https://prec.sxzwfw.gov.cn/jyxxzbjh/1094724.jhtml", "synthetic_note": "", "unit": "国家粮食和物资储备局山西局二七三处", "verified_on": "2026-12-02"}, {"archived": true, "basis_no": "", "bid_deadline": null, "budget_raw": "", "contact": "赵科长", "data_origin": "public_search", "doc_get_end": null, "doc_get_start": null, "id": "SX273-B-01", "lot": "", "notes": "同一单位的另一个项目：监理服务磋商采购，2026-07-14 09:00 磋商，成交单位攀钢集团工科工程咨询有限公司。用来验证『项目名相近但不是同一项目，不能误合并』。", "open_time": null, "parent_id": null, "phase": "成交结果", "project": "铁路专用线维修项目和铁路专用线维修项目二期监理服务", "project_code": "ZZCFW-2026-0701", "publish_date": "2026-07-15", "source": "知了标讯(转载全国招标资源网)", "source_tier": "aggregator", "source_url": "https://bidsrc.zhiliaobiaoxun.com/article/106174565", "synthetic_note": "", "unit": "国家粮食和物资储备局山西局二七三处", "verified_on": "2026-12-02"}, {"archived": false, "basis_no": "", "bid_deadline": "2026-12-23 09:30", "budget_raw": "0.000000 万元（人民币）", "contact": "黄志平 156****1716 / 李杰燕 156****2161 / ***@qq.com", "data_origin": "public_search", "doc_get_end": "2026-12-07 16:30", "doc_get_start": "2026-12-01 08:30", "id": "HB337-C-01", "lot": "", "notes": "核验日仍在进行的唯一项目：获取文件 2026-12-01 至 2026-12-07（每日 8:30-12:00 / 14:00-16:30），售价 ¥300，递交截止与开标 2026-12-23 09:30，公告期限 5 个工作日。预算字段原文为 0.000000 万元，属占位值，禁止当作真实金额使用。公告同时发布于 hubeibidding.com、eg.ctycpt.com、cebpubservice.com。", "open_time": "2026-12-23 09:30", "parent_id": null, "phase": "招标公告", "project": "一体化物业服务项目", "project_code": "HBCZ-2603011934-264980", "publish_date": "2026-11-30 16:16", "source": "中国政府采购网", "source_tier": "official", "source_url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm", "synthetic_note": "", "unit": "国家粮食和物资储备局湖北局三三七处", "verified_on": "2026-12-02"}, {"archived": false, "basis_no": "", "bid_deadline": "2026-12-05 09:30", "budget_raw": "50.00 万元", "contact": "", "data_origin": "synthetic", "doc_get_end": "2026-11-28 17:00", "doc_get_start": "2026-11-18 09:00", "id": "SYN-D-00", "lot": "", "notes": "原公告，递交截止 2026-12-05 09:30。", "open_time": "2026-12-05 09:30", "parent_id": null, "phase": "招标公告", "project": "演示项目-更正归并", "project_code": "SYN-2026-001", "publish_date": "2026-11-18 09:00", "source": "合成数据(算法自测)", "source_tier": "official", "source_url": "", "synthetic_note": "算法自测构造记录，不代表任何真实项目；用于验证更正公告能挂回原公告并覆盖旧时间窗。", "unit": "演示单位(合成)", "verified_on": "2026-12-02"}, {"archived": false, "basis_no": "", "bid_deadline": "2026-12-12 09:30", "budget_raw": "", "contact": "", "data_origin": "synthetic", "doc_get_end": null, "doc_get_start": null, "id": "SYN-D-01", "lot": "", "notes": "更正公告，把递交截止从 2026-12-05 09:30 推迟到 2026-12-12 09:30。系统必须以更正后的日期计算倒计时。", "open_time": "2026-12-12 09:30", "parent_id": "SYN-D-00", "phase": "更正公告", "project": "演示项目-更正归并", "project_code": "SYN-2026-001", "publish_date": "2026-11-25 10:00", "source": "合成数据(算法自测)", "source_tier": "official", "source_url": "", "synthetic_note": "算法自测构造记录，不代表任何真实项目；用于验证更正公告能挂回原公告并覆盖旧时间窗。", "unit": "演示单位(合成)", "verified_on": "2026-12-02"}, {"archived": false, "basis_no": "", "bid_deadline": null, "budget_raw": "待定", "contact": "", "data_origin": "synthetic", "doc_get_end": null, "doc_get_start": null, "id": "SYN-E-00", "lot": "", "notes": "缺 doc_get_start / bid_deadline / open_time，预算为占位词『待定』。系统应标为需人工复核，且不得生成倒计时。", "open_time": null, "parent_id": null, "phase": "招标公告", "project": "演示项目-字段缺失", "project_code": "SYN-2026-002", "publish_date": "2026-12-01 08:00", "source": "合成数据(算法自测)", "source_tier": "official", "source_url": "", "synthetic_note": "算法自测构造记录，不代表任何真实项目；用于验证缺关键时间字段时必须标 needs_review 而不是猜一个日期。", "unit": "演示单位(合成)", "verified_on": "2026-12-02"}], "overrides": [{"correction_id": "SYN-D-01", "new_deadline": "2026-12-12 09:30", "old_deadline": "2026-12-05 09:30", "parent_id": "SYN-D-00", "project": "演示项目-更正归并", "project_key": "d24118290af0"}], "reprints": [{"count": 5, "official": ["SX273-A-02"], "phase": "招标公告", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_key": "959c6d4c2628", "reprints": ["SX273-A-03", "SX273-A-04", "SX273-A-05", "SX273-A-06"], "sources": ["山西省公共资源交易平台(省本级)", "山西省招标投标公共服务平台", "中国工程建设招标网", "招标与采购网", "蓝燕云招标(企业页)"]}, {"count": 2, "official": ["SX273-A-07"], "phase": "中标候选人公示", "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_key": "959c6d4c2628", "reprints": ["SX273-A-08"], "sources": ["山西省公共资源交易平台(省本级)", "中国建筑工程网"]}], "rows": [{"archived": false, "budget_raw": "0.000000 万元（人民币）", "contact": "黄志平 156****1716 / 李杰燕 156****2161 / ***@qq.com", "data_origin": "public_search", "effective_deadline": "2026-12-23 09:30", "effective_source_id": "HB337-C-01", "id": "HB337-C-01", "lot": "", "phases": ["招标公告"], "project": "一体化物业服务项目", "project_code": "HBCZ-2603011934-264980", "project_key": "0fa3ed91adf6", "publish_date": "2026-11-30 16:16", "record_count": 1, "source": "中国政府采购网", "source_tier": "official", "source_url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm", "unit": "国家粮食和物资储备局湖北局三三七处", "windows": [{"days_left": 5, "end": "2026-12-07 16:30", "name": "获取文件", "start": "2026-12-01 08:30", "status": "进行中"}, {"days_left": 21, "end": "2026-12-23 09:30", "name": "递交截止", "start": "", "status": "进行中"}, {"days_left": 21, "end": "2026-12-23 09:30", "name": "开标", "start": "", "status": "进行中"}]}, {"archived": false, "budget_raw": "待定", "contact": "", "data_origin": "synthetic", "effective_deadline": null, "effective_source_id": null, "id": "SYN-E-00", "lot": "", "phases": ["招标公告"], "project": "演示项目-字段缺失", "project_code": "SYN-2026-002", "project_key": "22a8c186ca34", "publish_date": "2026-12-01 08:00", "record_count": 1, "source": "合成数据(算法自测)", "source_tier": "official", "source_url": "", "unit": "演示单位(合成)", "windows": [{"days_left": null, "end": "", "name": "获取文件", "start": "", "status": "无时间窗"}, {"days_left": null, "end": "", "name": "递交截止", "start": "", "status": "无时间窗"}, {"days_left": null, "end": "", "name": "开标", "start": "", "status": "无时间窗"}]}, {"archived": true, "budget_raw": "714.00(万元)", "contact": "赵科长 151****2366 / 白靖 155****0866", "data_origin": "public_search", "effective_deadline": "2026-09-03 09:30", "effective_source_id": "SX273-A-02", "id": "SX273-A-02", "lot": "1标段", "phases": ["中标候选人公示", "中标结果", "招标公告", "招标计划"], "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_code": "E1400000911002693001", "project_key": "959c6d4c2628", "publish_date": "2026-08-13", "record_count": 9, "source": "山西省公共资源交易平台(省本级)", "source_tier": "official", "source_url": "https://prec.sxzwfw.gov.cn/jyxxgchxr/1084790.jhtml", "unit": "国家粮食和物资储备局山西局二七三处", "windows": [{"days_left": -103, "end": "2026-08-21 09:00", "name": "获取文件", "start": "2026-08-14 09:00", "status": "已截止"}, {"days_left": -90, "end": "2026-09-03 09:30", "name": "递交截止", "start": "", "status": "已截止"}, {"days_left": -90, "end": "2026-09-03 09:30", "name": "开标", "start": "", "status": "已截止"}]}, {"archived": true, "budget_raw": "", "contact": "赵科长", "data_origin": "public_search", "effective_deadline": null, "effective_source_id": null, "id": "SX273-B-01", "lot": "", "phases": ["成交结果"], "project": "铁路专用线维修项目和铁路专用线维修项目二期监理服务", "project_code": "ZZCFW-2026-0701", "project_key": "c3d67a6f08e5", "publish_date": "2026-07-15", "record_count": 1, "source": "知了标讯(转载全国招标资源网)", "source_tier": "aggregator", "source_url": "https://bidsrc.zhiliaobiaoxun.com/article/106174565", "unit": "国家粮食和物资储备局山西局二七三处", "windows": [{"days_left": null, "end": "", "name": "获取文件", "start": "", "status": "无时间窗"}, {"days_left": null, "end": "", "name": "递交截止", "start": "", "status": "无时间窗"}, {"days_left": null, "end": "", "name": "开标", "start": "", "status": "无时间窗"}]}, {"archived": false, "budget_raw": "50.00 万元", "contact": "", "data_origin": "synthetic", "effective_deadline": "2026-12-12 09:30", "effective_source_id": "SYN-D-01", "id": "SYN-D-00", "lot": "", "phases": ["招标公告", "更正公告"], "project": "演示项目-更正归并", "project_code": "SYN-2026-001", "project_key": "d24118290af0", "publish_date": "2026-11-18 09:00", "record_count": 2, "source": "合成数据(算法自测)", "source_tier": "official", "source_url": "", "unit": "演示单位(合成)", "windows": [{"days_left": -4, "end": "2026-11-28 17:00", "name": "获取文件", "start": "2026-11-18 09:00", "status": "已截止"}, {"days_left": 10, "end": "2026-12-12 09:30", "name": "递交截止", "start": "", "status": "进行中"}, {"days_left": 10, "end": "2026-12-12 09:30", "name": "开标", "start": "", "status": "进行中"}]}], "timelines": [{"events": [{"id": "SX273-A-01", "phase": "招标计划", "publish_date": "2026-07-15 17:45", "source": "山西省公共资源交易平台(省本级)", "source_tier": "official", "source_url": "https://prec.sxzwfw.gov.cn/jyxxgchxr/1074504.jhtml"}, {"id": "SX273-A-02", "phase": "招标公告", "publish_date": "2026-08-13", "source": "山西省公共资源交易平台(省本级)", "source_tier": "official", "source_url": "https://prec.sxzwfw.gov.cn/jyxxgchxr/1084790.jhtml"}, {"id": "SX273-A-03", "phase": "招标公告", "publish_date": "2026-08-13", "source": "山西省招标投标公共服务平台", "source_tier": "aggregator", "source_url": "https://sxbid.com.cn/f/new/notice/1/c180f5c8c4c7420785cef21b171be1b6"}, {"id": "SX273-A-04", "phase": "招标公告", "publish_date": "2026-08-13", "source": "中国工程建设招标网", "source_tier": "aggregator", "source_url": "http://www.gczhaobiao.com/g-gongcheng-9976166904--78377211.html"}, {"id": "SX273-A-05", "phase": "招标公告", "publish_date": "2026-08-13", "source": "招标与采购网", "source_tier": "aggregator", "source_url": "https://www.zbytb.com/s-zb-68848483.html"}, {"id": "SX273-A-06", "phase": "招标公告", "publish_date": "2026-08-13", "source": "蓝燕云招标(企业页)", "source_tier": "aggregator", "source_url": "https://zhaobiao.lanyancloud.com/company/2087914493572026368"}, {"id": "SX273-A-08", "phase": "中标候选人公示", "publish_date": "2026-09-03 20:31", "source": "中国建筑工程网", "source_tier": "aggregator", "source_url": "http://www.jzgc1.com/g-jianzhugongcheng-9976166904--78921404.html"}, {"id": "SX273-A-07", "phase": "中标候选人公示", "publish_date": "2026-09-03 20:35", "source": "山西省公共资源交易平台(省本级)", "source_tier": "official", "source_url": "https://prec.sxzwfw.gov.cn/jyxxzcgz/1092188.jhtml"}, {"id": "SX273-A-09", "phase": "中标结果", "publish_date": "2026-09-11 15:35", "source": "山西省公共资源交易平台(省本级)", "source_tier": "official", "source_url": "https://prec.sxzwfw.gov.cn/jyxxzbjh/1094724.jhtml"}], "project": "铁路专用线维修项目和铁路专用线维修项目二期施工单位采购", "project_key": "959c6d4c2628"}, {"events": [{"id": "SX273-B-01", "phase": "成交结果", "publish_date": "2026-07-15", "source": "知了标讯(转载全国招标资源网)", "source_tier": "aggregator", "source_url": "https://bidsrc.zhiliaobiaoxun.com/article/106174565"}], "project": "铁路专用线维修项目和铁路专用线维修项目二期监理服务", "project_key": "c3d67a6f08e5"}, {"events": [{"id": "HB337-C-01", "phase": "招标公告", "publish_date": "2026-11-30 16:16", "source": "中国政府采购网", "source_tier": "official", "source_url": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202611/t20261130_27782352.htm"}], "project": "一体化物业服务项目", "project_key": "0fa3ed91adf6"}, {"events": [{"id": "SYN-D-00", "phase": "招标公告", "publish_date": "2026-11-18 09:00", "source": "合成数据(算法自测)", "source_tier": "official", "source_url": ""}, {"id": "SYN-D-01", "phase": "更正公告", "publish_date": "2026-11-25 10:00", "source": "合成数据(算法自测)", "source_tier": "official", "source_url": ""}], "project": "演示项目-更正归并", "project_key": "d24118290af0"}, {"events": [{"id": "SYN-E-00", "phase": "招标公告", "publish_date": "2026-12-01 08:00", "source": "合成数据(算法自测)", "source_tier": "official", "source_url": ""}], "project": "演示项目-字段缺失", "project_key": "22a8c186ca34"}], "validation": {"error_count": 0, "review_ids": ["SX273-A-03", "SX273-A-04", "SX273-A-05", "SX273-A-06", "SX273-B-01", "HB337-C-01", "SYN-D-01", "SYN-E-00"], "total": 14, "warning_count": 10}}</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('nr-data').textContent);
+  var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+  var $ = function(id){ return document.getElementById(id); };
+  $('asof').textContent = D.meta.as_of;
+  $('gen').textContent = D.meta.generated_at;
+
+  var C = D.counts;
+  var cards = [
+    ['收录公告', C.records], ['其中真实', C.real_records], ['合成自测', C.synthetic_records],
+    ['去重后项目', C.projects], ['进行中项目', C.live_projects],
+    ['转载记录', C.reprint_records], ['来源冲突', C.conflicts], ['预警', C.alerts],
+    ['校验错误', C.validation_errors], ['需人工复核', C.needs_review]
+  ];
+  $('cards').innerHTML = cards.map(function(x){ return '<div class="card"><div class="n">'+x[1]+'</div><div class="l">'+esc(x[0])+'</div></div>'; }).join('');
+
+  var lv = {'P0':'t-p0','P1':'t-p1','P2':'t-p2'};
+  $('alerts').innerHTML = D.alerts.length ? D.alerts.map(function(a){
+    return '<div class="box"><span class="tag '+lv[a.level]+'">'+a.level+'</span> <b>'+esc(a.project)+'</b> · '+esc(a.message)+
+      '<div class="small muted" style="margin-top:5px">依据：'+esc(a.evidence)+'</div>'+
+      '<div class="small" style="margin-top:3px">建议动作：'+esc(a.action)+'</div></div>';
+  }).join('') : '<div class="box">本周无预警。</div>';
+
+  var rows = D.rows.slice();
+  var units = Array.from(new Set(rows.map(function(r){return r.unit;})));
+  $('f-unit').innerHTML = '<option value="">全部</option>' + units.map(function(u){return '<option value="'+esc(u)+'">'+esc(u)+'</option>';}).join('');
+  function statusOf(r){ var w=r.windows.find(function(x){return x.name==='递交截止';}); return w?w.status:'无时间窗'; }
+  function render(){
+    var u=$('f-unit').value, s=$('f-status').value, live=$('f-live').checked;
+    var list = rows.filter(function(r){
+      return (!u||r.unit===u) && (!s||statusOf(r)===s) && (!live||!r.archived);
+    });
+    $('rowcount').textContent = '显示 '+list.length+' / '+rows.length+' 个项目';
+    document.querySelector('#main tbody').innerHTML = list.map(function(r){
+      var dw = r.windows.find(function(x){return x.name==='递交截止';});
+      var gw = r.windows.find(function(x){return x.name==='获取文件';});
+      var st = dw?dw.status:'无时间窗';
+      var tag = st==='进行中'?'t-live':'t-done';
+      var d = (dw && dw.days_left!=null) ? (dw.days_left>=0? dw.days_left+' 天':'已过 '+(-dw.days_left)+' 天') : '—';
+      var link = r.source_url ? '<a href="'+esc(r.source_url)+'" target="_blank" rel="noopener">'+esc(r.source)+'</a>' : '<span class="muted">'+esc(r.source)+'</span>';
+      return '<tr><td><b>'+esc(r.project)+'</b>'+(r.lot?' <span class="muted">('+esc(r.lot)+')</span>':'')+
+        '<div class="small muted">'+esc(r.unit)+'</div></td>'+
+        '<td><span class="tag '+(r.source_tier==='official'?'t-off':'t-agg')+'">'+esc(r.source_tier)+'</span><div class="small muted">'+esc((r.phases||[]).join(' / '))+'</div></td>'+
+        '<td class="win">'+r.record_count+'</td>'+
+        '<td class="win">'+(r.effective_deadline?esc(r.effective_deadline):'—')+'<div class="small muted">来源 '+esc(r.effective_source_id||'—')+'</div></td>'+
+        '<td><span class="tag '+tag+'">'+esc(st)+'</span><div class="small win">'+esc(d)+'</div></td>'+
+        '<td class="win small">'+(gw&&gw.start?esc(gw.start)+'<br>→ '+esc(gw.end):'—')+'</td>'+
+        '<td class="small">'+link+'</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="muted">没有符合条件的记录</td></tr>';
+  }
+  ['f-unit','f-status','f-live'].forEach(function(id){ $(id).addEventListener('change',render); });
+  $('reset').addEventListener('click',function(){ $('f-unit').value=''; $('f-status').value=''; $('f-live').checked=false; render(); });
+  render();
+
+  $('reprints').innerHTML = D.reprints.length ? '<table><thead><tr><th>项目 / 阶段</th><th>条数</th><th>官方基准</th><th>转载站点</th></tr></thead><tbody>'+
+    D.reprints.map(function(g){ return '<tr><td><b>'+esc(g.project)+'</b><div class="small muted">'+esc(g.phase)+'</div></td>'+
+      '<td class="win">'+g.count+'</td><td>'+esc(g.official.join(', ')||'无')+'</td><td class="small">'+esc(g.sources.join('、'))+'</td></tr>'; }).join('')+
+    '</tbody></table><div class="small muted" style="margin-top:8px">这些记录在主表里只算 1 个项目；点开时间线仍可逐条回查原文。</div>' : '<div class="box">无转载组。</div>';
+
+  $('conflicts').innerHTML = D.conflicts.length ? D.conflicts.map(function(c){
+    return '<div class="box conflict"><b>'+esc(c.project)+'</b> · '+esc(c.phase)+' · 字段 <code>'+esc(c.field)+'</code>'+
+      '<div class="small" style="margin-top:5px">官方 '+esc(c.official_id)+'（'+esc(c.official_source)+'）：<b>'+esc(c.official_value)+
+      '</b>　｜　聚合 '+esc(c.other_id)+'（'+esc(c.other_source)+'）：<b>'+esc(c.other_value)+'</b></div>'+
+      '<div class="small muted" style="margin-top:3px">处理：'+esc(c.resolution)+'</div></div>';
+  }).join('') : '<div class="box">未发现关键字段冲突。</div>';
+
+  $('timelines').innerHTML = D.timelines.map(function(t){
+    return '<div class="box"><b>'+esc(t.project)+'</b><ul class="timeline">'+t.events.map(function(e){
+      var l = e.source_url ? '<a href="'+esc(e.source_url)+'" target="_blank" rel="noopener">'+esc(e.source)+'</a>' : esc(e.source);
+      return '<li><span class="tag '+(e.source_tier==='official'?'t-off':'t-agg')+'">'+esc(e.source_tier)+'</span> '+
+        esc(e.phase)+' · <span class="win small">'+esc(e.publish_date)+'</span> · '+l+' <span class="small muted">'+esc(e.id)+'</span></li>';
+    }).join('')+'</ul></div>';
+  }).join('');
+
+  $('extract').innerHTML = '<table><thead><tr><th>正文样本</th><th>命中字段</th><th>覆盖率</th><th>需人工复核（未命中/占位）</th></tr></thead><tbody>'+
+    D.extract_stats.map(function(s){
+      var pct = Math.round(s.hit_count/s.total*100);
+      return '<tr><td><code>'+esc(s.file)+'</code></td><td class="win">'+s.hit_count+' / '+s.total+'</td>'+
+        '<td><b>'+pct+'%</b></td><td class="small">'+(s.needs_review.length?esc(s.needs_review.join(', ')):'<span class="muted">无</span>')+'</td></tr>';
+    }).join('')+'</tbody></table>'+
+    '<div class="small muted" style="margin-top:8px">合计 '+C.extract_hits+' / '+C.extract_total+' 字段命中。抽取器是规则方法：未命中一律留空并标记，绝不猜日期。三份正文均为 2026-12-02 公开页面摘录，用于算法自测。</div>';
+
+  $('policy').innerHTML =
+    '<div class="small">'+esc(D.meta.data_policy)+'</div><ul class="small" style="padding-left:18px;margin:10px 0 0">'+
+    '<li>共 <b>'+C.records+'</b> 条记录：真实公开条目 <b>'+C.real_records+'</b> 条，合成自测条目 <b>'+C.synthetic_records+'</b> 条（ID 以 <code>SYN-</code> 开头，已在数据中逐条声明）。</li>'+
+    '<li>联系人手机号与邮箱已掩码；本页不展示任何未掩码个人联系方式。</li>'+
+    '<li><code>0.000000 万元</code> 这类原文占位值被识别为「未填」，不参与任何金额统计。</li>'+
+    '<li>字段为公开页面摘录，<b>以各官方平台原文为准</b>；本工具只做个人台账与提醒，不提供投标建议、不做资质判断。</li>'+
+    '<li>校验错误 <b>'+C.validation_errors+'</b>，需人工复核 <b>'+C.needs_review+'</b> 条；这些数字由 <code>nr verify</code> 实跑得出。</li></ul>';
+
+  $('usage').innerHTML = '<ol class="small" style="padding-left:18px;margin:0">'+
+    '<li>双击本文件即可查看，<b>无需 Python、无需联网、无需安装</b>。</li>'+
+    '<li>更新数据：编辑 <code>noticeradar/data/notices.json</code>，按 <code>data/SCHEMA.md</code> 填字段；新公告正文放 <code>data/raw/</code> 供抽取器自测。</li>'+
+    '<li>在本目录执行 <code>python -m nr.cli pipeline</code> 重新生成 CSV / JSON / ICS 与本页。</li>'+
+    '<li>执行 <code>python -m nr.cli verify</code> 跑全部验收项并重写 <code>docs/VERIFICATION.md</code>。</li>'+
+    '<li>把 <code>out/noticeradar.ics</code> 导入日历，即可收到获取文件窗口与递交截止提醒。</li>'+
+    '<li>公开渠道：Elite20 群 + GitHub 仓库（见 AAR 中的公开链接记录）。</li></ol>';
+})();
+</script>
+</body>
+</html>
